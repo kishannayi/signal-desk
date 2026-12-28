@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Desk</title>
+<meta name="claude:search" content="Trading signal dashboard for 28 markets: crypto, metals, forex and US stocks. Pick a market to get one BUY, SELL or WAIT decision with entry, stop loss and take profit drawn on the candle chart, the reasons behind it, which open-source tool gave each check, the honest backtest record and a position size calculator. Dark plum screen, text in Hindi.">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--pan:#24162b;--pan2:#2f1e38;--line:#46324f;--ink:#f8f1fa;--mut:#c0aecb;--buy:#3cc9ab;--sell:#ff8296;--gold:#f4d27c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,"Nirmala UI","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.25;font-weight:600}h3{font-size:18px;font-weight:600}
+.mut{color:var(--mut)}.sm{font-size:14px}.num{font-variant-numeric:tabular-nums}.buy{color:var(--buy)}.sell{color:var(--sell)}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:12px 16px}h1{font-size:20px;font-weight:700}#nm{font-size:20px;font-weight:600}#px{font-size:32px;font-weight:600;line-height:1}
+#conn{font-size:14px;padding:3px 10px;border-radius:99px;background:var(--pan2)}#conn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--sell);margin-inline-end:7px}#conn.live::before{background:var(--buy)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}button{font:inherit;color:var(--ink);background:var(--pan2);border:0;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#3d2a48}button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}a{color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#mk{padding:0 16px 12px;display:grid;gap:8px}#mkl{display:flex;flex-wrap:wrap;gap:6px}#mkl button{display:flex;gap:8px;align-items:center}
+.tag{font-size:13px;font-weight:700;padding:0 7px;border-radius:5px;background:var(--line);color:var(--ink);line-height:1.6}.tag.b{background:var(--buy);color:#08231d}.tag.s{background:var(--sell);color:#3a0a14}.tag.o{background:none;color:var(--mut);box-shadow:inset 0 0 0 1px currentColor}.tag.o.b{color:var(--buy)}.tag.o.s{color:var(--sell)}button[aria-pressed=true] .tag.o{background:var(--bg)}
+#warn{margin:0 16px 12px;padding:10px 14px;background:#4a2030;border-radius:8px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:12px;padding:0 16px}.pan{background:var(--pan);border-radius:12px;padding:16px}
+#cw{padding:10px;display:flex;flex-direction:column}#bar{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:8px;align-items:center}
+#cbox{position:relative;flex:1;display:flex;flex-direction:column}#chart{position:relative;flex:1;min-height:600px}.zone{position:absolute;pointer-events:none;z-index:2;opacity:.2}
+#on{position:absolute;z-index:3;left:8px;top:8px;max-width:min(330px,72%);background:#1a0f1fe6;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.45;pointer-events:none}#on b{font-size:16px}#on div{display:flex;gap:7px}
+#leg{font-size:14px;display:flex;flex-wrap:wrap;gap:2px 16px;padding:6px 4px 0}#leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+#side{display:flex;flex-direction:column;gap:12px}#head{font-size:30px;line-height:1.15;font-weight:700}#sub{margin-top:6px}
+.lv{display:grid;grid-template-columns:auto 1fr auto;margin:14px 0 10px}.lv>*{padding:7px 0 7px 12px;display:flex;align-items:center;justify-content:flex-end;border-top:1px solid var(--line)}.lv b{font-size:22px;line-height:1.2;font-weight:600}.lv span:nth-child(3n){color:var(--mut);font-size:14px}.lv span:nth-child(3n+1){padding-inline-start:0;justify-content:flex-start}
+.gr{display:inline-block;padding:1px 9px;border-radius:6px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--pan2)}.gr.A{background:var(--buy);color:#08231d}.gr.B{background:var(--gold);color:#2b2005}.gr.D{box-shadow:inset 0 0 0 1px var(--mut)}.gr.C{background:transparent;box-shadow:inset 0 0 0 1px var(--sell);color:var(--sell)}
+#mc{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:10px 0 4px}#mc i{display:block}
+.ck{width:100%;border-collapse:collapse;margin-top:8px}.ck td{padding:7px 0;border-top:1px solid var(--line);white-space:normal;vertical-align:top}.ck td:last-child{text-align:end;font-weight:600;white-space:nowrap;padding-inline-start:10px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}label{font-size:14px;color:var(--mut);display:block}input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;margin-top:3px}
+#size{margin-top:12px;font-size:18px;font-weight:600}section{margin:12px 16px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ol{padding-inline-start:24px;margin:10px 0 0}li{margin:0 0 9px;max-width:68ch}
+.scroll{overflow-x:auto;margin-top:10px}table.t{border-collapse:collapse;width:100%;font-size:15px}.t th{font-weight:500;color:var(--mut);text-align:start;font-size:14px}.t th,.t td{padding:9px 10px;border-top:1px solid var(--line);white-space:nowrap}.t thead th{border:0}.t .n{text-align:end}.t td.w{white-space:normal;min-width:260px}.t button{min-height:36px}tr.on{background:var(--pan2)}
+.kp{display:flex;flex-wrap:wrap;gap:8px 28px;margin:12px 0}.kp b{display:block;font-size:26px;line-height:1.1;font-weight:600}.kp span{font-size:14px;color:var(--mut)}#eq{width:100%;height:210px;display:block}
+#qa button{display:block;width:100%;text-align:start;margin-top:8px;padding:9px 14px}#qa .ok{background:var(--buy);color:#08231d}#qa .no{background:var(--sell);color:#3a0a14}
+#toast{position:fixed;right:16px;bottom:16px;z-index:9;display:grid;gap:8px;max-width:min(380px,calc(100vw - 32px))}#toast div{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;font-weight:600}
+footer{padding:20px 16px 32px;color:var(--mut);max-width:90ch}
+@media(max-width:1050px){.desk,.two{grid-template-columns:minmax(0,1fr)}#chart{min-height:440px}}@media(max-width:600px){#chart{min-height:400px}button{padding:0 11px}#on{position:static;max-width:none;margin-bottom:6px}}
+</style></head><body>
+<header><h1>Signal Desk</h1><span id="nm"></span><span id="px" class="num">–</span><span id="conn">जुड़ रहा है</span><button id="snd" aria-pressed="false">Sound alert</button></header>
+<div id="mk"><div class="seg" id="grp"></div><div id="mkl"></div></div><p id="warn" hidden></p>
+<main class="desk"><div class="pan" id="cw"><div id="bar"><div class="seg" id="tfs"></div><div class="seg" id="sts"></div><button id="old" aria-pressed="true">पुराने signal</button><button id="stt" aria-pressed="false">Supertrend</button></div><div id="cbox"><div id="on"></div><div id="chart"></div></div><div id="leg" class="mut"></div></div>
+<div id="side"><div class="pan"><div id="head">Data आ रहा है…</div><p id="sub" class="mut"></p><div class="lv num" id="lv"></div><p id="hist"></p><p class="sm mut" style="margin-top:6px">2026 की जांच में ऐसे चुने हुए setup औसत में नुकसान में रहे। पहले demo पर चलाओ।</p><div id="mcw" hidden><div id="mc"></div><p class="sm mut" id="mct"></p></div></div>
+<div class="pan"><h3>Entry से पहले 4 जांच</h3><table id="safe" class="ck"><tbody></tbody></table><p class="sm" style="margin-top:8px"><a id="sec" target="_blank" rel="noopener" hidden>Company की ताज़ा SEC filing देखो</a></p></div>
+<div class="pan"><h3 id="vh">5 जांच क्या कहती हैं</h3><table id="votes" class="ck"><tbody></tbody></table></div>
+<div class="pan"><h3>कितना lot लें</h3><div class="f"><label>Account ($)<input id="acc" type="number" min="1" value="1000"></label><label>एक trade में risk (%)<input id="rk" type="number" min="0.1" step="0.1" value="1"></label><label>Account कभी सबसे ऊंचा ($)<input id="pk" type="number" min="0" placeholder="खाली = गिरावट नहीं"></label><label>1 lot में मात्रा<input id="cs" type="number" min="0.0001" step="any"></label><label>Broker का अभी का price<input id="bp" type="number" step="any" placeholder="खाली = यही price"></label></div><p id="size"></p><p class="mut sm" id="sz2"></p></div></div></main>
+<section class="two"><div class="pan"><h2>यह signal कैसे बना</h2><ol id="why"></ol></div><div class="pan"><h2>इस setup का असली record</h2><p class="mut" id="evt"></p><div class="kp num" id="kp"></div><svg id="eq" role="img" aria-label="कुल R का graph"></svg><p class="mut sm" id="evn"></p></div></section>
+<section class="pan"><h2 id="scH">इस market के सारे setup</h2><p class="mut">Click करो, वही setup chart पर खुलेगा। सबसे अच्छा record ऊपर है।</p><div class="scroll"><table class="t" id="scan"><thead><tr><th>Signal</th><th>हालत</th><th class="n">Entry</th><th class="n">SL</th><th class="n">TP1</th><th class="n">TP2</th><th>Record</th><th>Test में क्या हुआ</th></tr></thead><tbody></tbody></table></div></section>
+<section class="pan"><h2>पहले यह सच पढ़ो</h2><ol><li><b>अभी तक कोई setup पक्का साबित नहीं हुआ है।</b> मैंने setup चुनने के चार अलग नियम 2025 तक के data पर बनाए और 2026 पर चलाए। चारों में औसत नुकसान हुआ, हर trade पर −0.09R से −0.19R तक।</li><li><b>ऊपर वाला “Record” पूरे test का है, 2026 भी उसमें शामिल है।</b> इसलिए वह असल से अच्छा दिख सकता है। 75 setup जांचे गए, जिनमें 3 या 4 सिर्फ किस्मत से अच्छे दिखेंगे।</li><li><b>इसलिए पहले demo account पर चलाओ।</b> कम से कम 30 trade का नतीजा देखे बिना असली पैसा मत लगाओ।</li></ol></section>
+<section class="two"><div class="pan"><h2>कैसे use करें</h2><ol>
+<li><b>Market चुनो।</b> भरा हुआ BUY या SELL मतलब entry अभी बाकी है। “चालू” मतलब trade पहले से चल रहा है, अब entry मत लो। WAIT मतलब कुछ मत करो।</li>
+<li><b>दाईं तरफ का फैसला देखो।</b> STOP मतलब price उस number को तोड़कर आगे जाए तब entry। LIMIT मतलब price वापस उस number पर आए तब entry।</li>
+<li><b>Chart पर देखो।</b> पीली line entry है, हरी TP1 और TP2, लाल SL। हरा हिस्सा फायदा है, लाल हिस्सा नुकसान।</li>
+<li><b>“Entry से पहले 4 जांच” देखो।</b> एक भी “रुको” हो तो नई entry मत लो।</li>
+<li><b>Broker का price डालो,</b> फिर lot देखो। सारे number आपके broker के हिसाब से बदल जाएंगे।</li>
+<li><b>Order खुद लगाओ,</b> Entry, SL और TP एक साथ। यह dashboard कभी order नहीं लगाता।</li>
+<li><b>TP1 पर आधा बंद करो</b> और SL को entry पर लाओ। Test इसी नियम से हुआ है।</li>
+<li><b>एक दिन में दो SL लगें तो उस दिन रुक जाओ।</b></li></ol></div>
+<div class="pan"><h2>सीखो: छोटा quiz</h2><div id="qa"></div></div></section>
+<section class="pan"><h2>25 GitHub repos में से कौन क्या कर रहा है</h2><p class="mut" id="rpS"></p><div class="scroll"><table class="t" id="rp"><thead><tr><th>Repo</th><th>हालत</th><th>यहां क्या काम किया</th></tr></thead><tbody></tbody></table></div></section>
+<footer><b>Data कहां से आता है:</b> crypto, metals और stocks का live price Binance futures से, forex का Kraken से। Stocks का रोज़ वाला पुराना data Yahoo से है, और उसके बाद के दिन Binance के stock futures से बनते हैं, इसलिए असली share price से थोड़ा फर्क हो सकता है। Test में आने-जाने का खर्च crypto और stocks पर 0.10%, metals पर 0.04%, forex पर 0.02% माना है। यह rule पर चलने वाला tool है, investment की सलाह या guarantee नहीं।</footer>
+<div id="toast" aria-live="polite"></div>
+<script>/*LWC*/</script><script>/*ENGINE*/</script><script type="application/json" id="pack">/*PACK*/</script><script>/*APP*/</script></body></html>
